@@ -14,7 +14,7 @@ class MultiFormTestStepThree extends MultiFormStep implements TestOnly
     public function getFields()
     {
         return FieldList::create(
-            new TextField('Test', 'Anything else you\'d like to tell us?')
+            TextField::create('Test', 'Anything else you\'d like to tell us?')
         );
     }
 }

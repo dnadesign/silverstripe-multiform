@@ -12,8 +12,6 @@ class MultiFormTestStepTwo extends MultiFormStep implements TestOnly
 
     public function getFields()
     {
-        return new FieldList(
-            new TextareaField('Comments', 'Tell us a bit about yourself...')
-        );
+        return FieldList::create(TextareaField::create('Comments', 'Tell us a bit about yourself...'));
     }
 }

@@ -48,7 +48,7 @@ class MultiFormTest extends FunctionalTest
     {
         parent::setUp();
 
-        $this->controller = new MultiFormTestController();
+        $this->controller = MultiFormTestController::create();
         $this->controller->setRequest(new HTTPRequest('GET', '/'));
         $this->controller->getRequest()->setSession(new Session([]));
         $this->controller->pushCurrent();
@@ -93,7 +93,7 @@ class MultiFormTest extends FunctionalTest
     public function testParentForm()
     {
         $currentStep = $this->form->getCurrentStep();
-        $this->assertEquals(get_class($currentStep->getForm()), get_class($this->form));
+        $this->assertEquals($currentStep->getForm()::class, $this->form::class);
     }
 
     public function testTotalStepCount()

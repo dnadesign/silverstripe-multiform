@@ -2,10 +2,10 @@
 
 namespace SilverStripe\MultiForm\Models;
 
+use SilverStripe\Forms\Validation\Validator;
 use SilverStripe\Control\Controller;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
-use SilverStripe\Forms\Validator;
 use SilverStripe\ORM\DataObject;
 
 /**
@@ -141,7 +141,7 @@ class MultiFormStep extends DataObject
      */
     public function getTitle()
     {
-        return $this->title ? $this->title : get_class($this);
+        return $this->title ?: static::class;
     }
 
     /**
@@ -279,9 +279,9 @@ class MultiFormStep extends DataObject
             $nextSteps = $this->config()->get('next_steps');
 
             if (is_string($nextSteps)) {
-                return DataObject::get_one($nextSteps, "\"SessionID\" = {$this->SessionID}");
+                return DataObject::get()->setUseCache(true)->first();
             } elseif (is_array($nextSteps)) {
-                return DataObject::get_one($nextSteps[0], "\"SessionID\" = {$this->SessionID}");
+                return DataObject::get()->setUseCache(true)->first();
             } else {
                 return false;
             }
@@ -316,7 +316,7 @@ class MultiFormStep extends DataObject
 
                 if ($step->getNextStep()) {
                     if ($step->getNextStep() == static::class) {
-                        return get_class($step);
+                        return $step::class;
                     }
                 }
             }
@@ -333,7 +333,7 @@ class MultiFormStep extends DataObject
     public function getPreviousStepFromDatabase()
     {
         if ($prevStepClass = $this->getPreviousStep()) {
-            return DataObject::get_one($prevStepClass, "\"SessionID\" = {$this->SessionID}");
+            return DataObject::get()->setUseCache(true)->first();
         }
     }
 
@@ -343,7 +343,7 @@ class MultiFormStep extends DataObject
      */
     public function getPrevText()
     {
-        return _t(__CLASS__ . '.BACK', 'Back');
+        return _t(self::class . '.BACK', 'Back');
     }
 
     /**
@@ -352,7 +352,7 @@ class MultiFormStep extends DataObject
      */
     public function getNextText()
     {
-        return _t(__CLASS__ . '.NEXT', 'Next');
+        return _t(self::class . '.NEXT', 'Next');
     }
 
     /**
@@ -361,7 +361,7 @@ class MultiFormStep extends DataObject
      */
     public function getSubmitText()
     {
-        return _t(__CLASS__ . '.SUBMIT', 'Submit');
+        return _t(self::class . '.SUBMIT', 'Submit');
     }
 
     /**
@@ -418,7 +418,7 @@ class MultiFormStep extends DataObject
      */
     public function isCurrentStep()
     {
-        return (static::class == get_class($this->getSession()->CurrentStep())) ? true : false;
+        return (static::class == $this->getSession()->CurrentStep()::class) ? true : false;
     }
 
     /**

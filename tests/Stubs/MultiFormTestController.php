@@ -12,7 +12,7 @@ class MultiFormTestController extends Controller implements TestOnly
 
     public function Form()
     {
-        return Injector::inst()->get(MultiFormTestForm::class, false, [$this, 'Form'])
+        return Injector::inst()->get(MultiFormTestForm::class, false, $this->Form(...))
             ->setHTMLID(MultiFormTestForm::class);
     }
 }

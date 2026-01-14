@@ -2,8 +2,8 @@
 
 namespace SilverStripe\MultiForm\Extensions;
 
+use SilverStripe\Core\Extension;
 use SilverStripe\MultiForm\Models\MultiFormSession;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\ORM\DataQuery;
 use SilverStripe\ORM\Queries\SQLSelect;
 
@@ -20,7 +20,7 @@ use SilverStripe\ORM\Queries\SQLSelect;
  * `<MyDataObjectClass>`.`MultiFormIsTemporary` = 1
  *
  */
-class MultiFormObjectDecorator extends DataExtension
+class MultiFormObjectDecorator extends Extension
 {
     private static $db = [
         'MultiFormIsTemporary' => 'Boolean',
@@ -36,7 +36,7 @@ class MultiFormObjectDecorator extends DataExtension
      * @param SQLSelect $query
      * @param DataQuery|null $dataQuery
      */
-    public function augmentSQL(SQLSelect $query, DataQuery $dataQuery = null)
+    public function augmentSQL(SQLSelect $query, ?DataQuery $dataQuery = null)
     {
         $where = $query->getWhere();
         if (!$where && !$this->wantsTemporary($query)) {
@@ -45,9 +45,9 @@ class MultiFormObjectDecorator extends DataExtension
             return;
         }
         $filterKey = key($where[0]);
-        if (strpos($filterKey, ".`ID` = ") === false
-            && strpos($filterKey, ".ID = ") === false
-            && strpos($filterKey, "ID = ") !== 0
+        if (!str_contains((string) $filterKey, ".`ID` = ")
+            && !str_contains((string) $filterKey, ".ID = ")
+            && !str_starts_with((string) $filterKey, "ID = ")
             && !$this->wantsTemporary($query)
         ) {
             $from = array_values($query->getFrom());

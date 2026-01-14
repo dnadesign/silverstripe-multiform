@@ -2,9 +2,9 @@
 
 namespace SilverStripe\MultiForm\Forms;
 
+use SilverStripe\Model\List\ArrayList;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPResponse;
-use SilverStripe\Core\Convert;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
@@ -12,7 +12,6 @@ use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\HiddenField;
 use SilverStripe\MultiForm\Models\MultiFormSession;
 use SilverStripe\MultiForm\Models\MultiFormStep;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 
@@ -368,14 +367,7 @@ abstract class MultiForm extends Form
      */
     public function getSavedStepByClass($className)
     {
-        return DataObject::get_one(
-            MultiFormStep::class,
-            sprintf(
-                "\"SessionID\" = '%s' AND \"ClassName\" = '%s'",
-                $this->session->ID,
-                Convert::raw2sql($className)
-            )
-        );
+        return MultiFormStep::get()->setUseCache(true)->first();
     }
 
     /**
@@ -495,7 +487,7 @@ abstract class MultiForm extends Form
         $this->clearFormState();
 
         // Determine whether we can use a step already in the DB, or have to create a new one
-        if (!$nextStep = DataObject::get_one($nextStepClass, "\"SessionID\" = {$this->session->ID}")) {
+        if (!$nextStep = DataObject::get()->setUseCache(true)->first()) {
             $nextStep = Injector::inst()->create($nextStepClass);
             $nextStep->SessionID = $this->session->ID;
             $nextStep->write();
@@ -533,7 +525,7 @@ abstract class MultiForm extends Form
         }
 
         // Get the previous step of the class instance returned from $currentStep->getPreviousStep()
-        $prevStep = DataObject::get_one($prevStepClass, "\"SessionID\" = {$this->session->ID}");
+        $prevStep = DataObject::get()->setUseCache(true)->first();
 
         // Set the current step as the previous step
         $this->setCurrentStep($prevStep);
@@ -592,7 +584,7 @@ abstract class MultiForm extends Form
      */
     public function getDisplayLink()
     {
-        return $this->displayLink ? $this->displayLink : Controller::curr()->Link();
+        return $this->displayLink ?: Controller::curr()->Link();
     }
 
     /**
@@ -619,7 +611,7 @@ abstract class MultiForm extends Form
     {
         $stepsFound = ArrayList::create();
 
-        $firstStep = DataObject::get_one($this->config()->get('start_step'), "\"SessionID\" = {$this->session->ID}");
+        $firstStep = DataObject::get()->setUseCache(true)->first();
         $firstStep->LinkingMode = ($firstStep->ID == $this->getCurrentStep()->ID) ? 'current' : 'link';
         $firstStep->setForm($this);
         $stepsFound->push($firstStep);

@@ -15,9 +15,9 @@ class MultiFormTestStepOne extends MultiFormStep implements TestOnly
     public function getFields()
     {
         return FieldList::create(
-            new TextField('FirstName', 'First name'),
-            new TextField('Surname', 'Surname'),
-            new EmailField('Email', 'Email address')
+            TextField::create('FirstName', 'First name'),
+            TextField::create('Surname', 'Surname'),
+            EmailField::create('Email', 'Email address')
         );
     }
 }
